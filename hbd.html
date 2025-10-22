@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday — Khushi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:#ffdff0;
+      --dark-pink:#c81a60;
+      --white:#fff;
+      --card-bg:rgba(255,255,255,0.15);
+    }
+    html,body {
+      height:100%;
+      margin:0;
+      font-family:'Rubik',system-ui,Segoe UI,Roboto,Arial;
+      background-color:var(--bg);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    body {
+      background-image:
+        radial-gradient(circle at 8px 8px, rgba(255,255,255,0.92) 0 2px, transparent 3px),
+        radial-gradient(circle at 28px 28px, rgba(255,255,255,0.92) 0 2px, transparent 3px);
+      background-size:40px 40px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      box-sizing:border-box;
+    }
+    .card {
+      width:100%;
+      max-width:960px;
+      background:var(--card-bg);
+      border-radius:16px;
+      padding:18px;
+      box-sizing:border-box;
+      text-align:center;
+      backdrop-filter:blur(4px);
+    }
+    .title {
+      font-size:3.6rem;
+      color:var(--dark-pink);
+      font-weight:900;
+      letter-spacing:1px;
+      margin:6px auto;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+    }
+    .emojis {font-size:1.8rem}
+    .subtitle {font-size:1rem;color:#6b2b48;font-weight:800;margin-top:6px}
+    .note-small {font-size:0.95rem;color:#6b3a50;margin-top:8px}
+    .controls {margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    button {
+      background:var(--dark-pink);
+      color:var(--white);
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:1rem;
+      box-shadow:0 6px 14px rgba(200,30,80,0.12);
+    }
+    .overlay {position:relative;min-height:220px;display:flex;align-items:center;justify-content:center;margin-top:12px}
+    .message {font-size:1.8rem;color:var(--dark-pink);font-weight:800}
+    #gameArea {position:relative;height:54vh;min-height:340px;max-height:520px;margin-top:14px;overflow:hidden}
+    .heart {
+      width:50vw; height:50vw; max-width:320px; max-height:320px;
+      display:inline-block;cursor:pointer;user-select:none;
+      position:absolute;left:50%;top:50%;
+      transform:translate(-50%,-50%);
+      transition:transform 300ms ease,opacity 300ms ease;
+    }
+    @media(min-width:720px){.heart{width:320px;height:320px}.title{font-size:4.2rem}}
+    .burst {animation:burst 700ms forwards}
+    @keyframes burst {
+      0%{transform:translate(-50%,-50%) scale(1);opacity:1}
+      100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}
+    }
+    .hidden {display:none !important}
+    .final-note {font-size:1.5rem;color:#4b2140;margin-top:14px;font-weight:900}
+  </style>
+</head>
+
+<body>
+  <div class="card" id="card">
+    <div style="display:flex;align-items:center;justify-content:center;flex-direction:column">
+      <div class="title" id="greeting"><span>HAPPY BIRTHDAY VAIBHAVI</span><span class="emojis">✨🎇</span></div>
+      <div class="subtitle">A SMALL PRESENT BY <strong>KHUSHI</strong></div>
+    </div>
+
+    <div class="overlay" id="initialScreen">
+      <div style="text-align:center">
+        <p class="message">Get ready — the surprise will begin shortly.</p>
+        <div class="controls">
+          <button id="startBtn">Start Game</button>
+        </div>
+        <div class="note-small">Automatically will switch after 15 seconds if you don't press Start.</div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="clickScreen">
+      <p class="message">CLICK THE HEARTS</p>
+    </div>
+
+    <div id="gameArea" class="hidden" aria-live="polite"></div>
+
+    <div id="finalNote" class="final-note hidden">
+      CHEERS TO THE GOOD TIMES WE HAD AND EVEN THE BETTER ONES AHEAD
+    </div>
+  </div>
+
+  <script>
+    const IMAGE_PATHS = [
+      "images/pic1.jpg","images/pic2.jpg","images/pic3.jpg","images/pic4.jpg",
+      "images/pic5.jpg","images/pic6.jpg","images/pic7.jpg","images/pic8.jpg",
+      "images/pic9.jpg","images/pic10.jpg","images/pic11.jpg","images/pic12.jpg",
+      "images/pic13.jpg","images/pic14.jpg","images/pic15.jpg","images/pic16.jpg",
+      "images/pic17.jpg","images/pic18.jpg","images/pic19.jpg","images/pic20.jpg",
+      "images/pic21.jpg","images/pic22.jpg","images/pic23.jpg","images/pic24.jpg"
+    ];
+
+    const melody = [
+      {f:392,d:400},{f:392,d:400},{f:440,d:800},{f:392,d:800},{f:523.25,d:800},{f:493.88,d:1200},
+      {f:392,d:400},{f:392,d:400},{f:440,d:800},{f:392,d:800},{f:587.33,d:800},{f:523.25,d:1200},
+      {f:392,d:400},{f:392,d:400},{f:784,d:800},{f:659.25,d:800},{f:523.25,d:800},{f:440,d:800},
+      {f:349.23,d:400},{f:349.23,d:400},{f:659.25,d:800},{f:523.25,d:800},{f:587.33,d:800},{f:523.25,d:1200}
+    ];
+
+    const AUTO_START_DELAY = 15000;
+    const CLICK_HINT_DURATION = 5000;
+
+    let audioCtx = null;
+    function ensureAudio(){ if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    function playPiano(freq, dur){
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const master = audioCtx.createGain(); master.connect(audioCtx.destination);
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.exponentialRampToValueAtTime(1.0, now+0.01);
+      const o1 = audioCtx.createOscillator(); o1.type='sine'; o1.frequency.value=freq;
+      const o2 = audioCtx.createOscillator(); o2.type='sine'; o2.frequency.value=freq*2;
+      const g1 = audioCtx.createGain(); g1.gain.value=0.7;
+      const g2 = audioCtx.createGain(); g2.gain.value=0.18;
+      o1.connect(g1); o2.connect(g2);
+      const sum = audioCtx.createGain(); g1.connect(sum); g2.connect(sum);
+      sum.connect(master);
+      master.gain.exponentialRampToValueAtTime(0.0005, now + dur/1000 + 0.05);
+      o1.start(now); o2.start(now);
+      o1.stop(now+dur/1000+0.05); o2.stop(now+dur/1000+0.05);
+    }
+
+    const startBtn=document.getElementById('startBtn');
+    const initialScreen=document.getElementById('initialScreen');
+    const clickScreen=document.getElementById('clickScreen');
+    const gameArea=document.getElementById('gameArea');
+    const finalNote=document.getElementById('finalNote');
+
+    let melodyIndex=0; let autoTimer=null;
+    startBtn.addEventListener('click',()=>{clearTimeout(autoTimer);startSequence();});
+    autoTimer=setTimeout(()=>startSequence(),AUTO_START_DELAY);
+
+    function startSequence(){
+      initialScreen.classList.add('hidden');
+      clickScreen.classList.remove('hidden');
+      setTimeout(()=>{clickScreen.classList.add('hidden');beginGame();},CLICK_HINT_DURATION);
+    }
+
+    function beginGame(){
+      gameArea.classList.remove('hidden');
+      melodyIndex=0;
+      spawnHeart(melodyIndex);
+    }
+
+    function spawnHeart(i){
+      if(i>=melody.length){showFinal();return;}
+      const img=IMAGE_PATHS[i%IMAGE_PATHS.length];
+      const wrap=document.createElement('div');
+      wrap.className='heart';
+      wrap.style.left=(12+Math.random()*76)+'%';
+      wrap.style.top=(12+Math.random()*76)+'%';
+      const svgNS='http://www.w3.org/2000/svg';
+      const svg=document.createElementNS(svgNS,'svg');
+      svg.setAttribute('viewBox','0 0 100 90');
+      svg.style.width='100%';svg.style.height='100%';
+      const clip=document.createElementNS(svgNS,'clipPath');
+      clip.setAttribute('id','clip'+i);
+      const path=document.createElementNS(svgNS,'path');
+      path.setAttribute('d','M50 80 L15 45 A18 18 0 1 1 50 25 A18 18 0 1 1 85 45 Z');
+      clip.appendChild(path);svg.appendChild(clip);
+      if(img){
+        const im=document.createElementNS(svgNS,'image');
+        im.setAttributeNS('http://www.w3.org/1999/xlink','href',img);
+        im.setAttribute('width','100%');im.setAttribute('height','100%');
+        im.setAttribute('clip-path','url(#clip'+i+')');
+        svg.appendChild(im);
+      } else {
+        const rect=document.createElementNS(svgNS,'rect');
+        rect.setAttribute('width','100%');rect.setAttribute('height','100%');
+        rect.setAttribute('fill','#d32f2f');
+        rect.setAttribute('clip-path','url(#clip'+i+')');
+        svg.appendChild(rect);
+      }
+      const outline=document.createElementNS(svgNS,'path');
+      outline.setAttribute('d',path.getAttribute('d'));
+      outline.setAttribute('fill','none');
+      outline.setAttribute('stroke','rgba(0,0,0,0.08)');
+      outline.setAttribute('stroke-width','1');
+      svg.appendChild(outline);
+      wrap.appendChild(svg);
+      gameArea.appendChild(wrap);
+
+      let clicked=false;
+      wrap.addEventListener('click',()=>{
+        if(clicked)return;
+        clicked=true;
+        wrap.classList.add('burst');
+        const note=melody[i];
+        playPiano(note.f,note.d);
+        setTimeout(()=>wrap.remove(),700);
+        setTimeout(()=>spawnHeart(i+1),260);
+      });
+    }
+
+    function showFinal(){
+      finalNote.classList.remove('hidden');
+      finalNote.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+
+    document.addEventListener('click',function unlock(){
+      ensureAudio();
+      if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+      document.removeEventListener('click',unlock);
+    });
+  </script>
+</body>
+</html>
